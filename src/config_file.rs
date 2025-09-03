@@ -235,11 +235,16 @@ pub fn load_config_db(
                     )
                 })?
             }
-            Err(error) => bail!(
-                "Could not open self configuration file {:?}: {:?}",
-                paths.juliaupselfconfig,
-                error
-            ),
+            Err(error) => {
+                // If the self-config file doesn't exist or can't be read, provide defaults
+                JuliaupSelfConfig {
+                    juliaup_channel: None,
+                    background_selfupdate_interval: None,
+                    startup_selfupdate_interval: None,
+                    modify_path: false,
+                    last_selfupdate: None,
+                }
+            }
         };
     }
 

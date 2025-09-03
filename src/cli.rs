@@ -22,7 +22,11 @@ pub enum Juliaup {
     /// Set the default Julia version
     Default { channel: String },
     /// Add a specific Julia version or channel to your system. Access via `julia +{channel}` e.g. `julia +1.6`
-    Add { channel: String },
+    Add {
+        channel: String,
+        #[arg(long, help = "Skip version database updates and use bundled data (useful on shared systems without write permissions)")]
+        offline: bool,
+    },
     /// Link an existing Julia binary to a custom channel name
     Link {
         channel: String,

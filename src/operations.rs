@@ -1353,15 +1353,19 @@ pub fn update_version_db(channel: &Option<String>, paths: &GlobalPaths) -> Resul
         res.with_context(|| "Failed to unlock configuration file.")?;
     }
 
-    #[cfg(feature = "selfupdate")]
-    let juliaup_channel = match &old_config_file.self_data.juliaup_channel {
-        Some(juliaup_channel) => juliaup_channel.to_string(),
-        None => "release".to_string(),
-    };
+    let juliaup_channel = {
+        #[cfg(feature = "selfupdate")]
+        let channel = match &old_config_file.self_data.juliaup_channel {
+            Some(juliaup_channel) => juliaup_channel.to_string(),
+            None => "release".to_string(),
+        };
 
-    // TODO Figure out how we can learn about the correct Juliaup channel here
-    #[cfg(not(feature = "selfupdate"))]
-    let juliaup_channel = "release".to_string();
+        // TODO Figure out how we can learn about the correct Juliaup channel here
+        #[cfg(not(feature = "selfupdate"))]
+        let channel = "release".to_string();
+        
+        channel
+    };
 
     let juliaupserver_base =
         get_juliaserver_base_url().with_context(|| "Failed to get Juliaup server base URL.")?;

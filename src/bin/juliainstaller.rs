@@ -516,7 +516,7 @@ pub fn main() -> Result<()> {
     run_command_config_symlinks(Some(install_choices.symlinks), true, &paths).unwrap();
     run_command_selfchannel(Some(args.juliaup_channel), &paths).unwrap();
 
-    run_command_add(&args.default_channel, &paths)
+    run_command_add(&args.default_channel, false, &paths)
         .with_context(|| "Failed to run `run_command_add`.")?;
 
     run_command_default(&args.default_channel, &paths)

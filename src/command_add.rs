@@ -9,7 +9,7 @@ use crate::versions_file::load_versions_db;
 use anyhow::{anyhow, Context, Result};
 use regex::Regex;
 
-pub fn run_command_add(channel: &str, paths: &GlobalPaths) -> Result<()> {
+pub fn run_command_add(channel: &str, offline: bool, paths: &GlobalPaths) -> Result<()> {
     // This regex is dynamically compiled, but its runtime is negligible compared to downloading Julia
     if Regex::new(r"^(?:pr\d+|nightly|\d+\.\d+-nightly)(?:~|$)")
         .unwrap()
@@ -18,8 +18,10 @@ pub fn run_command_add(channel: &str, paths: &GlobalPaths) -> Result<()> {
         return add_non_db(channel, paths);
     }
 
-    update_version_db(&Some(channel.to_string()), paths)
-        .with_context(|| "Failed to update versions db.")?;
+    if !offline {
+        update_version_db(&Some(channel.to_string()), paths)
+            .with_context(|| "Failed to update versions db.")?;
+    }
     let version_db =
         load_versions_db(paths).with_context(|| "`add` command failed to load versions db.")?;
 
